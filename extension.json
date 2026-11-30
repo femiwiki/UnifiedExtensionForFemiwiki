@@ -107,7 +107,13 @@
   "SpecialPages": {
     "Export": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\Special\\SpecialExportWithTimeLimit",
-      "services": ["ConnectionProvider", "WikiExporterFactory", "TitleFormatter", "LinksMigration"]
+      "services": [
+        "ConnectionProvider",
+        "WikiExporterFactory",
+        "TitleFormatter",
+        "LinksMigration",
+        "SearchEngineFactory"
+      ]
     },
     "WriteManualNotification": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\Special\\SpecialWriteManualNotification",
