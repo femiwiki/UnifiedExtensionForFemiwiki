@@ -28,7 +28,8 @@ class Hooks implements BeforePageDisplayHook, GetPreferencesHook, ResourceLoader
 			|| $request->getCheck( 'diff' ) || $request->getCheck( 'oldid' )
 			// Opened straight into VisualEditor. The script hides the feed when it opens later.
 			|| $request->getCheck( 'veaction' )
-			|| !$title->inNamespaces( NS_MAIN, NS_PROJECT ) || $title->isMainPage() || !$title->exists()
+			|| !$title->inNamespaces( NS_MAIN, NS_PROJECT ) || !$title->exists()
+			|| ( $title->isMainPage() && !$this->config->get( 'MoreToExploreOnMainPage' ) )
 		) {
 			return;
 		}

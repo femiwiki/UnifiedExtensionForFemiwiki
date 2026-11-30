@@ -22,11 +22,13 @@ class HooksTest extends MediaWikiIntegrationTestCase {
 		$this->editPage( 'Article', 'x' );
 		$this->editPage( 'Talk:Article', 'x' );
 		$this->editPage( 'Project:Policy', 'x' );
+		$this->editPage( 'Main Page', 'x' );
 	}
 
-	private function newHooks( bool $enabled ): Hooks {
+	private function newHooks( bool $enabled, bool $onMainPage = false ): Hooks {
 		return new Hooks( new HashConfig( [
 			'MoreToExploreEnabled' => $enabled,
+			'MoreToExploreOnMainPage' => $onMainPage,
 			'MoreToExploreTopicPrefix' => '문서_주제/',
 		] ) );
 	}
@@ -44,6 +46,8 @@ class HooksTest extends MediaWikiIntegrationTestCase {
 		yield 'article' => [ true, 'Article', [], true ];
 		yield 'turned off' => [ false, 'Article', [], false ];
 		yield 'project page' => [ true, 'Project:Policy', [], true ];
+		yield 'main page' => [ true, 'Main Page', [], false ];
+		yield 'main page turned on' => [ true, 'Main Page', [], true, true ];
 		yield 'talk page' => [ true, 'Talk:Article', [], false ];
 		yield 'missing page' => [ true, 'Missing', [], false ];
 		yield 'history' => [ true, 'Article', [ 'action' => 'history' ], false ];
@@ -56,10 +60,12 @@ class HooksTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @dataProvider provideBeforePageDisplay
 	 */
-	public function testBeforePageDisplay( bool $enabled, string $title, array $query, bool $shown ) {
+	public function testBeforePageDisplay(
+		bool $enabled, string $title, array $query, bool $shown, bool $onMainPage = false
+	) {
 		$out = $this->newOutput( $title, $query );
 
-		$this->newHooks( $enabled )->onBeforePageDisplay( $out, $out->getSkin() );
+		$this->newHooks( $enabled, $onMainPage )->onBeforePageDisplay( $out, $out->getSkin() );
 
 		$this->assertSame( $shown, in_array( 'ext.moreToExplore', $out->getModules() ) );
 		$this->assertSame( $shown, in_array( 'ext.moreToExplore.styles', $out->getModuleStyles() ) );

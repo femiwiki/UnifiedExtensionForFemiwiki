@@ -290,6 +290,10 @@
       "value": false,
       "description": "Shows \"more to explore\" below articles and project pages: the articles the page links to and that link to it, then articles in the topics the reader asked to see more of, then random articles without end. Turn RelatedArticles off with it."
     },
+    "MoreToExploreOnMainPage": {
+      "value": false,
+      "description": "Shows \"more to explore\" on the main page too. Needs MoreToExploreEnabled."
+    },
     "MoreToExploreTopicPrefix": {
       "value": "",
       "description": "Categories whose names start with this are topics, shown as tags on the cards of the explore feed. Signed-in readers can ask to see more or less of a topic. Empty turns topics off."
