@@ -56,7 +56,7 @@ class NumberOfEmailsTest extends MediaWikiIntegrationTestCase {
 	private function newCounter(): EmailCounter {
 		return new EmailCounter(
 			$this->getServiceContainer()->getConnectionProvider(),
-			$this->getServiceContainer()->getMainWANObjectCache()
+			$this->getServiceContainer()->getWANObjectCache()
 		);
 	}
 

@@ -7,7 +7,7 @@
   "license-name": "AGPL-3.0-or-later",
   "type": "specialpage",
   "requires": {
-    "MediaWiki": ">= 1.46.0",
+    "MediaWiki": ">= 1.47.0",
     "extensions": {
       "CategoryTree": "*",
       "SpamBlacklist": "*",
@@ -43,7 +43,7 @@
         "MainConfig",
         "DBLoadBalancer",
         "DatabaseBlockStore",
-        "MainWANObjectCache"
+        "WANObjectCache"
       ]
     },
     "LoggedOutEditLimit": {
@@ -65,7 +65,7 @@
     },
     "NumberOfEmails": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\NumberOfEmails",
-      "services": ["ConnectionProvider", "MainWANObjectCache", "MagicWordFactory"]
+      "services": ["ConnectionProvider", "WANObjectCache", "MagicWordFactory"]
     },
     "RankingAchievement": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\RankingAchievement",
@@ -132,7 +132,7 @@
         "MainConfig",
         "ConnectionProvider",
         "LinkTargetLookup",
-        "MainWANObjectCache",
+        "WANObjectCache",
         "UserOptionsLookup",
         "PageStore"
       ]
