@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         mediawiki-version:
-          - REL1_46
+          - REL1_47
           - master
         stage:
           - phan
@@ -25,22 +25,17 @@ jobs:
           # - qunit
           # - api-testing
         exclude:
-          # composer-test (parallel-lint, phpcs, minus-x) is MediaWiki-version
-          # independent, so run it on a single version (REL1_46). This avoids the
-          # same phpcs annotations being emitted once per version and saves CI time.
+          # composer-test does not depend on the MediaWiki version; run it once
           - mediawiki-version: master
             stage: composer-test
-          # coverage tooling (generatePHPUnitConfig.php) lives only on master, so
-          # the action skips it on other branches; don't spin up a no-op job.
-          - mediawiki-version: REL1_46
+          # coverage tooling lives only on master
+          - mediawiki-version: REL1_47
             stage: coverage
 
     runs-on: ubuntu-latest
-    # Only REL1_46's phan, npm-test, composer-test and selenium have to pass;
-    # the other legs still report, but a failure there does not fail the
-    # required job.
+    # Only these REL1_47 stages have to pass; the others just report
     continue-on-error: >-
-      ${{ !(matrix.mediawiki-version == 'REL1_46'
+      ${{ !(matrix.mediawiki-version == 'REL1_47'
         && contains(fromJSON('["phan", "npm-test", "composer-test", "selenium"]'), matrix.stage)) }}
 
     # contents: read to clone; id-token: write so the Codecov upload can
