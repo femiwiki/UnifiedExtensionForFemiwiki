@@ -89,7 +89,7 @@
     "GetMagicVariableIDs": "NumberOfEmails",
     "GetPreferences": "Explore",
     "getUserPermissionsErrorsExpensive": "LoggedOutEditLimit",
-    "HtmlPageLinkRendererBegin": "main",
+    "HtmlPageLinkRendererEnd": "main",
     "isValidEmailAddr": "SpamEmail",
     "LinkerMakeExternalLink": "main",
     "LinksUpdateComplete": "RankingAchievement",

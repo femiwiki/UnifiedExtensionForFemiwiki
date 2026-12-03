@@ -6,7 +6,6 @@ use Config;
 use ExtensionRegistry;
 use MediaWiki\Extension\Notifications\Formatters\EchoHtmlEmailFormatter;
 use MediaWiki\Html\Html;
-use MediaWiki\Title\Title;
 use RequestContext;
 use Skin;
 use Wikibase\Client\WikibaseClient;
@@ -16,7 +15,7 @@ class Main implements
 	\MediaWiki\Hook\SidebarBeforeOutputHook,
 	\MediaWiki\Hook\SkinAddFooterLinksHook,
 	\MediaWiki\Hook\UserMailerTransformContentHook,
-	\MediaWiki\Linker\Hook\HtmlPageLinkRendererBeginHook
+	\MediaWiki\Linker\Hook\HtmlPageLinkRendererEndHook
 	{
 
 	/**
@@ -177,24 +176,56 @@ class Main implements
 	}
 
 	/**
-	 * Do not show edit page when user clicks red link
+	 * Do not show edit page when user clicks red link.
+	 *
+	 * Uses the end hook, which is told whether the link is known, so rendering a link never looks
+	 * up its target here. Asking Title::isKnown() for every link made lists built with
+	 * makeKnownLink(), such as Special:AllPages, look up each title one at a time.
 	 * @inheritDoc
 	 */
-	public function onHtmlPageLinkRendererBegin( $linkRenderer, $target, &$text,
-		&$customAttribs, &$query, &$ret
+	public function onHtmlPageLinkRendererEnd( $linkRenderer, $target, $isKnown, &$text,
+		&$attribs, &$ret
 	) {
 		// See https://github.com/femiwiki/UnifiedExtensionForFemiwiki/issues/23
 		if ( defined( 'MW_PHPUNIT_TEST' ) ) {
 			return true;
 		}
 
-		$title = Title::newFromLinkTarget( $target );
-		if ( !$title->isKnown() ) {
-			$query['action'] = 'view';
-			$query['redlink'] = '1';
+		if ( !$isKnown && isset( $attribs['href'] ) ) {
+			$attribs['href'] = self::redLinkToView( $attribs['href'] );
 		}
 
-		return false;
+		return true;
+	}
+
+	/**
+	 * Turn the edit URL core gives a red link into a view URL, keeping redlink=1.
+	 *
+	 * @param string $href
+	 * @return string Unchanged unless the URL has both action=edit and redlink=1
+	 */
+	public static function redLinkToView( string $href ): string {
+		$parts = explode( '?', $href, 2 );
+		if ( count( $parts ) < 2 ) {
+			return $href;
+		}
+		[ $path, $queryString ] = $parts;
+		$fragment = '';
+		$hashPos = strpos( $queryString, '#' );
+		if ( $hashPos !== false ) {
+			$fragment = substr( $queryString, $hashPos );
+			$queryString = substr( $queryString, 0, $hashPos );
+		}
+		$pairs = explode( '&', $queryString );
+		if ( !in_array( 'redlink=1', $pairs, true ) ) {
+			return $href;
+		}
+		$editPos = array_search( 'action=edit', $pairs, true );
+		if ( $editPos === false ) {
+			return $href;
+		}
+		$pairs[$editPos] = 'action=view';
+		return $path . '?' . implode( '&', $pairs ) . $fragment;
 	}
 
 	/**
