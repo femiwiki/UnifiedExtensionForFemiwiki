@@ -1,6 +1,8 @@
 {
 	"@metadata": {
-		"authors": []
+		"authors": [
+			"Srf123"
+		]
 	},
 	"unifiedextensionforfemiwiki-desc": "{{desc|what=extension|name=UnifiedExtensionForFemiwiki}}",
 	"femiwiki-terms-label": "Used as page name and link at the bottom of each wiki page. The page contains wiki's terms.",
@@ -30,7 +32,7 @@
 	"communityconfiguration-femiwikisuggestededitstopics-topics-id-label": "Label in [[Special:CommunityConfiguration/FemiwikiSuggestedEditsTopics]].",
 	"communityconfiguration-femiwikisuggestededitstopics-topics-label-label": "Label in [[Special:CommunityConfiguration/FemiwikiSuggestedEditsTopics]].",
 	"communityconfiguration-femiwikisuggestededitstopics-topics-group-label": "Label in [[Special:CommunityConfiguration/FemiwikiSuggestedEditsTopics]].",
-	"communityconfiguration-femiwikisuggestededitstopics-topics-categories-label": "Label in [[Special:CommunityConfiguration/FemiwikiSuggestedEditsTopics]].",
+	"communityconfiguration-femiwikisuggestededitstopics-topics-categories-label": "Label in [[Special:CommunityConfiguration/FemiwikiSuggestedEditsTopics]].\n\n{{Identical|Category}}",
 	"communityconfiguration-femiwikisuggestededitstopics-defaulttopics-label": "Label in [[Special:CommunityConfiguration/FemiwikiSuggestedEditsTopics]].",
 	"communityconfiguration-femiwikiloggedoutediting-title": "Title of the logged-out editing page in [[Special:CommunityConfiguration]].",
 	"communityconfiguration-femiwikiloggedoutediting-description": "Description of the logged-out editing page in [[Special:CommunityConfiguration]].",
