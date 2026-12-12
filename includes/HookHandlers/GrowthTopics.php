@@ -20,6 +20,8 @@ class GrowthTopics implements UserGetDefaultOptionsHook {
 		if ( !ExtensionRegistry::getInstance()->isLoaded( 'GrowthExperiments' ) ) {
 			return;
 		}
+		// Built only here, not with the handler, as the hook runs whenever default options are read
+		// phpcs:ignore SlevomatCodingStandard.PHP.ForbiddenClasses.ForbiddenClass
 		$registry = GrowthExperimentsServices::wrap( MediaWikiServices::getInstance() )->getTopicRegistry();
 		if ( !$registry instanceof CategoryTopicRegistry ) {
 			return;
