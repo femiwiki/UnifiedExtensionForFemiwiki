@@ -3,10 +3,9 @@
 namespace MediaWiki\Extension\UnifiedExtensionForFemiwiki\HookHandlers;
 
 use MediaWiki\Config\Config;
-use MediaWiki\Extension\AchievementBadges\Achievement;
+use MediaWiki\Extension\AchievementBadges\AchievementManager;
 use MediaWiki\Parser\ParserOutputLinkTypes;
 use MediaWiki\Permissions\PermissionManager;
-use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\SpecialPage\SpecialPageFactory;
 use MediaWiki\Title\TitleFactory;
@@ -21,7 +20,8 @@ use MediaWiki\User\UserFactory;
  * `bot` right count, because the ranking pages are not protected.
  *
  * This does not implement AchievementBadges' hook interface, so that the class still loads
- * when AchievementBadges is not installed.
+ * when AchievementBadges is not installed. For the same reason AchievementBadges' manager is an
+ * optional service, which is null without AchievementBadges.
  */
 class RankingAchievement implements \MediaWiki\Deferred\Hook\LinksUpdateCompleteHook {
 
@@ -38,7 +38,8 @@ class RankingAchievement implements \MediaWiki\Deferred\Hook\LinksUpdateComplete
 		private PermissionManager $permissionManager,
 		private SpecialPageFactory $specialPageFactory,
 		private TitleFactory $titleFactory,
-		private UserFactory $userFactory
+		private UserFactory $userFactory,
+		private ?AchievementManager $achievementManager
 	) {
 	}
 
@@ -64,7 +65,7 @@ class RankingAchievement implements \MediaWiki\Deferred\Hook\LinksUpdateComplete
 
 	/** @inheritDoc */
 	public function onLinksUpdateComplete( $linksUpdate, $ticket ) {
-		if ( !ExtensionRegistry::getInstance()->isLoaded( 'AchievementBadges' )
+		if ( !$this->achievementManager
 			|| !$this->isRankingPage( $linksUpdate->getTitle()->getPrefixedText() )
 		) {
 			return;
@@ -88,9 +89,9 @@ class RankingAchievement implements \MediaWiki\Deferred\Hook\LinksUpdateComplete
 				continue;
 			}
 			// AchievementBadges skips users who already have the badge
-			Achievement::achieve( [ 'key' => self::ACHIEVEMENT_KEY, 'user' => $user ] );
+			$this->achievementManager->award( self::ACHIEVEMENT_KEY, $user );
 			if ( $first ) {
-				Achievement::achieve( [ 'key' => self::FIRST_ACHIEVEMENT_KEY, 'user' => $user ] );
+				$this->achievementManager->award( self::FIRST_ACHIEVEMENT_KEY, $user );
 				$first = false;
 			}
 		}

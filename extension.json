@@ -69,7 +69,8 @@
     },
     "RankingAchievement": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\RankingAchievement",
-      "services": ["MainConfig", "PermissionManager", "SpecialPageFactory", "TitleFactory", "UserFactory"]
+      "services": ["MainConfig", "PermissionManager", "SpecialPageFactory", "TitleFactory", "UserFactory"],
+      "optional_services": ["AchievementBadgesAchievementManager"]
     },
     "ShareCard": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\ShareCard",

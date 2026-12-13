@@ -63,6 +63,13 @@ jobs:
               contains(fromJSON('["phan", "phpunit-standalone", "coverage"]'), matrix.stage),
               'CategoryTree SpamBlacklist Echo Wikibase CommunityConfiguration GrowthExperiments VisualEditor AchievementBadges BetaFeatures UniversalLanguageSelector Translate',
               'CategoryTree SpamBlacklist Echo Wikibase') }}
+          # AchievementBadges' REL1_47 branch predates its AchievementManager service, which
+          # RankingAchievement needs. Use the master commit that Femiwiki runs on MediaWiki 1.47.
+          dependency-commits: >-
+            ${{ case(
+              matrix.mediawiki-version == 'REL1_47',
+              'AchievementBadges=c589f2e557144b72dc32b6d6bb441a3190ce0715',
+              '') }}
 
       - name: Upload coverage to Codecov
         if: matrix.stage == 'coverage'
