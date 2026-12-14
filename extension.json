@@ -63,6 +63,10 @@
     "ManualNotification": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\ManualNotification"
     },
+    "ParsoidLinks": {
+      "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\ParsoidLinks",
+      "services": ["MainConfig"]
+    },
     "NumberOfEmails": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\NumberOfEmails",
       "services": ["ConnectionProvider", "WANObjectCache", "MagicWordFactory"]
@@ -96,6 +100,7 @@
     "LinksUpdateComplete": "RankingAchievement",
     "MediaWikiServices": "Services",
     "MessageCacheFetchOverrides": ["GrowthMessages", "SiteNameMessages"],
+    "OutputTransformFirstStage": "ParsoidLinks",
     "ParserFirstCallInit": "NumberOfEmails",
     "ParserGetVariableValueSwitch": "NumberOfEmails",
     "ResourceLoaderGetConfigVars": "Explore",

@@ -75,7 +75,7 @@ class Main implements
 			return true;
 		}
 		$canonicalServer = RequestContext::getMain()->getConfig()->get( 'CanonicalServer' );
-		if ( strpos( $canonicalServer, parse_url( $url, PHP_URL_HOST ) ) === false ) {
+		if ( !self::isLocalUrl( $url, $canonicalServer ) ) {
 			return true;
 		}
 
@@ -196,6 +196,18 @@ class Main implements
 		}
 
 		return true;
+	}
+
+	/**
+	 * Whether a URL points to this wiki.
+	 *
+	 * @param string $url
+	 * @param string $canonicalServer
+	 * @return bool
+	 */
+	public static function isLocalUrl( string $url, string $canonicalServer ): bool {
+		$host = parse_url( $url, PHP_URL_HOST );
+		return is_string( $host ) && $host !== '' && strpos( $canonicalServer, $host ) !== false;
 	}
 
 	/**
