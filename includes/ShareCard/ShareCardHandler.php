@@ -11,8 +11,8 @@ use MediaWiki\Rest\SimpleHandler;
 use MediaWiki\Rest\StringStream;
 use MediaWiki\Revision\RevisionLookup;
 use MediaWiki\Revision\RevisionRecord;
+use MediaWiki\Revision\SlotRecord;
 use MediaWiki\Shell\CommandFactory;
-use MediaWiki\Title\NamespaceInfo;
 use MediaWiki\Title\TitleFormatter;
 use Wikimedia\Message\MessageValue;
 use Wikimedia\ParamValidator\ParamValidator;
@@ -29,7 +29,6 @@ class ShareCardHandler extends SimpleHandler {
 	public function __construct(
 		private Config $config,
 		private RevisionLookup $revisionLookup,
-		private NamespaceInfo $namespaceInfo,
 		private TitleFormatter $titleFormatter,
 		private CommandFactory $commandFactory
 	) {
@@ -44,7 +43,6 @@ class ShareCardHandler extends SimpleHandler {
 		$rev = $this->revisionLookup->getRevisionById( $revision );
 		if ( !$rev
 			|| !$rev->audienceCan( RevisionRecord::DELETED_TEXT, RevisionRecord::FOR_PUBLIC )
-			|| !$this->namespaceInfo->isContent( $rev->getPage()->getNamespace() )
 		) {
 			throw new LocalizedHttpException( new MessageValue( 'rest-nonexistent-revision', [ $revision ] ), 404 );
 		}
@@ -58,7 +56,11 @@ class ShareCardHandler extends SimpleHandler {
 			return $response;
 		}
 
-		$title = $this->titleFormatter->getPrefixedText( $rev->getPage() );
+		$page = $rev->getPage();
+		$title = $this->titleFormatter->getPrefixedText( $page );
+		// Only wikitext has a first paragraph: TextExtracts would give a module's code
+		$lead = $rev->getSlot( SlotRecord::MAIN, RevisionRecord::RAW )->getModel() === CONTENT_MODEL_WIKITEXT
+			? $this->getLead( $title ) : '';
 		$renderer = new ShareCardRenderer(
 			$this->commandFactory,
 			$this->config->get( 'UnifiedExtensionForFemiwikiShareCardFonts' ),
@@ -68,7 +70,11 @@ class ShareCardHandler extends SimpleHandler {
 		$response->setHeader( 'Content-Type', 'image/png' );
 		// A revision's card never changes
 		$response->setHeader( 'Cache-Control', 'public, max-age=31536000, immutable' );
-		$response->setBody( new StringStream( $renderer->render( $title, $this->getLead( $title ) ) ) );
+		$response->setBody( new StringStream( $renderer->render(
+			$this->titleFormatter->getText( $page ),
+			$lead,
+			strtr( $this->titleFormatter->getNamespaceName( $page->getNamespace(), $page->getDBkey() ), '_', ' ' )
+		) ) );
 		return $response;
 	}
 

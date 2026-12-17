@@ -78,7 +78,7 @@
     },
     "ShareCard": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\ShareCard",
-      "services": ["MainConfig", "PageProps", "NamespaceInfo", "UrlUtils"]
+      "services": ["MainConfig", "PageProps", "UrlUtils"]
     },
     "SiteNameMessages": {
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\HookHandlers\\SiteNameMessages"
@@ -149,7 +149,7 @@
       "path": "/femiwiki/v1/share-card/{revision}",
       "method": "GET",
       "class": "MediaWiki\\Extension\\UnifiedExtensionForFemiwiki\\ShareCard\\ShareCardHandler",
-      "services": ["MainConfig", "RevisionLookup", "NamespaceInfo", "TitleFormatter", "ShellCommandFactory"]
+      "services": ["MainConfig", "RevisionLookup", "TitleFormatter", "ShellCommandFactory"]
     }
   ],
   "JobClasses": {
@@ -279,7 +279,7 @@
     },
     "UnifiedExtensionForFemiwikiShareCard": {
       "value": false,
-      "description": "Gives content pages without a page image a share card as og:image: the title and first paragraph drawn as PNG with GD and rsvg-convert. Turn $wgPageImagesOpenGraphFallbackImage off with it."
+      "description": "Gives pages without a page image a share card as og:image: the title, its namespace and first paragraph drawn as PNG with GD and rsvg-convert. Turn $wgPageImagesOpenGraphFallbackImage off with it."
     },
     "UnifiedExtensionForFemiwikiShareCardFonts": {
       "value": {

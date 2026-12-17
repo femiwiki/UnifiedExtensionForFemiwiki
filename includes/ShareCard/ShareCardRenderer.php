@@ -6,8 +6,8 @@ use MediaWiki\Shell\CommandFactory;
 use RuntimeException;
 
 /**
- * Draws a page's share card, the og:image of a page without a page image: the page title and
- * its first paragraph on the Femiwiki purple, as a 1200×630 PNG.
+ * Draws a page's share card, the og:image of a page without a page image: the page title, its
+ * namespace and its first paragraph on the Femiwiki purple, as a 1200×630 PNG.
  *
  * The card is SVG turned into PNG by rsvg-convert. SVG does not wrap text, so the lines are
  * broken here, at spaces as CSS `word-break: keep-all` does, with the text measured by GD's
@@ -38,14 +38,15 @@ class ShareCardRenderer {
 	}
 
 	/**
-	 * @param string $title
+	 * @param string $title The title without its namespace
 	 * @param string $lead The first paragraph, as plain text
+	 * @param string $namespace The namespace name, empty in the main namespace
 	 * @return string PNG
 	 */
-	public function render( string $title, string $lead ): string {
+	public function render( string $title, string $lead, string $namespace = '' ): string {
 		$result = $this->commandFactory->create()
 			->params( 'rsvg-convert', '--format=png', '--width=' . self::WIDTH, '--height=' . self::HEIGHT )
-			->input( $this->buildSvg( $title, $lead ) )
+			->input( $this->buildSvg( $title, $lead, $namespace ) )
 			->execute();
 		$png = $result->getStdout();
 		if ( $result->getExitCode() !== 0 || !str_starts_with( $png, self::PNG_SIGNATURE ) ) {
@@ -57,9 +58,10 @@ class ShareCardRenderer {
 	/**
 	 * @param string $title
 	 * @param string $lead
+	 * @param string $namespace
 	 * @return string
 	 */
-	public function buildSvg( string $title, string $lead ): string {
+	public function buildSvg( string $title, string $lead, string $namespace = '' ): string {
 		$width = self::WIDTH;
 		$height = self::HEIGHT;
 		$pad = self::PAD;
@@ -114,6 +116,10 @@ class ShareCardRenderer {
 		}
 		$y += $titleStep - 0.8 * $titleSize - 36;
 		$stack[] = sprintf( '<rect x="%d" y="%.1f" width="96" height="10" rx="5" fill="#bad75b"/>', $pad, $y - 10 );
+		if ( $namespace !== '' ) {
+			// Beside the bar, in its colour, centred on it as Hangul ink sits 0.4em above the baseline
+			$stack[] = $this->text( $pad + 96 + 20, $y - 5 + 0.4 * 30, 30, true, '#bad75b', $namespace );
+		}
 
 		return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"$width\" height=\"$height\" "
 			. "viewBox=\"0 0 $width $height\" font-family=\"$family\">\n"

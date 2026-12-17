@@ -33,7 +33,6 @@ class ShareCardTest extends MediaWikiIntegrationTestCase {
 		( new ShareCard(
 			$services->getMainConfig(),
 			$services->getPageProps(),
-			$services->getNamespaceInfo(),
 			$services->getUrlUtils()
 		) )->onBeforePageDisplay( $out, $context->getSkin() );
 		return $out;
@@ -72,12 +71,14 @@ class ShareCardTest extends MediaWikiIntegrationTestCase {
 		$this->assertArrayNotHasKey( 'og:image', $meta );
 	}
 
-	public function testNotContentPage() {
-		$this->editPage( 'Talk:Share card page', 'Text' );
+	public function testOtherNamespace() {
+		$status = $this->editPage( 'Help:Share card page', 'Text' );
+		$revId = $status->getNewRevision()->getId();
 
-		$meta = $this->getMeta( $this->view( Title::newFromText( 'Talk:Share card page' ) ) );
+		$meta = $this->getMeta( $this->view( Title::newFromText( 'Help:Share card page' ) ) );
 
-		$this->assertArrayNotHasKey( 'og:image', $meta );
+		$this->assertSame( "https://femiwiki.example/rest.php/femiwiki/v1/share-card/$revId", $meta['og:image'] );
+		$this->assertSame( 'Help:Share card page', $meta['og:image:alt'] );
 	}
 
 	public function testDisabled() {
